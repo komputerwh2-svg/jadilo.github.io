@@ -300,7 +300,6 @@
         
         <h1 class="text-xl font-black tracking-wider text-white dark:text-slate-100">J A D I L O</h1>
         <h2 class="text-[11px] font-bold tracking-[0.2em] opacity-80 dark:opacity-90 text-blue-100 dark:text-slate-300">Jadwal Driver Logistik</h2>
-        <p class="text-[9px] opacity-70 dark:opacity-60 italic mb-4">Developed by ARiA | Powered by Gemini</p>
         
         <div class="inline-flex items-center gap-3 bg-black/20 dark:bg-slate-950/40 px-3 py-2 rounded-xl border border-white/10 dark:border-slate-700/50 text-white dark:text-slate-200">
             <div id="userGreeting" class="text-[11px] font-light border-r border-white/20 dark:border-slate-700 pr-3">
@@ -316,10 +315,10 @@
     <div id="modalUpdate" class="fixed inset-0 z-[100] hidden">
         <div class="absolute inset-0 bg-slate-900/60 dark:bg-slate-950/80 backdrop-blur-sm" onclick="tutupModal()"></div>
 
-        <!-- Wrapper Bawah: Bar Status Mengambang di Atas + Modal Input Qty di Bawah -->
+        <!-- Wrapper Bawah: Bar Status Mengambang + Panel Full Muat WH + Modal Input Qty -->
         <div id="modalStackWrapper" class="absolute bottom-0 left-0 right-0 flex flex-col gap-2.5 px-3 sm:px-6 pb-3 sm:pb-6 transition-transform duration-300 translate-y-full max-h-[94vh] overflow-y-auto pointer-events-none">
 
-            <!-- 1. BAR STATUS KEDATANGAN MENGAMBANG DI ATAS MODAL -->
+            <!-- 1. BAR STATUS KEDATANGAN MENGAMBANG -->
             <div id="floatingStatusBar" class="pointer-events-auto mx-auto w-full max-w-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-3xl px-4 py-3 shadow-2xl border border-slate-200/80 dark:border-slate-700/80">
                 <div class="flex items-center justify-between mb-2 px-1">
                     <span class="text-[9px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest">
@@ -338,6 +337,25 @@
                     <button type="button" data-status-btn="DATANG" onclick="pilihStatusLangsung('DATANG')"
                         class="btn-status-cepat bg-slate-50 text-slate-600 dark:bg-slate-950 dark:text-slate-400 border border-slate-200 dark:border-slate-800 py-2.5 rounded-xl text-center text-[10px] font-black uppercase transition-all cursor-pointer active:scale-95">
                         DATANG
+                    </button>
+                </div>
+            </div>
+
+            <!-- 1B. PANEL TERPISAH FULL MUAT WH-1 (BIRU) & WH-2 (HIJAU) -->
+            <div id="floatingFullMuatBar" class="hidden pointer-events-auto mx-auto w-full max-w-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-3xl px-4 py-3 shadow-2xl border border-slate-200/80 dark:border-slate-700/80 transition-all">
+                <div class="flex items-center justify-between mb-2 px-1">
+                    <span class="text-[9px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest">
+                        Status Antrian / Full Muat WH
+                    </span>
+                </div>
+                <div id="grid-full-muat-wh" class="grid grid-cols-2 gap-2.5">
+                    <button type="button" id="btn-full-muat-wh1" data-full-muat-wh="WH1" onclick="pilihFullMuatWH('WH1')"
+                        class="hidden btn-full-muat-cepat bg-blue-50/70 text-blue-600 dark:bg-blue-950/35 dark:text-blue-400 border border-blue-200 dark:border-blue-800/60 py-2.5 px-3 rounded-xl text-center text-[10px] font-black uppercase transition-all cursor-pointer active:scale-95">
+                        FULL MUAT WH-1
+                    </button>
+                    <button type="button" id="btn-full-muat-wh2" data-full-muat-wh="WH2" onclick="pilihFullMuatWH('WH2')"
+                        class="hidden btn-full-muat-cepat bg-emerald-50/70 text-emerald-600 dark:bg-emerald-950/35 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60 py-2.5 px-3 rounded-xl text-center text-[10px] font-black uppercase transition-all cursor-pointer active:scale-95">
+                        FULL MUAT WH-2
                     </button>
                 </div>
             </div>
@@ -521,7 +539,22 @@
         </section>
 
         <section id="jadwal-content" class="content-section active">
-            <h3 class="font-bold text-slate-800 dark:text-slate-300 text-[11px] mb-4 uppercase tracking-widest px-1">Daftar Jadwal Pengiriman</h3>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 px-1">
+                <h3 class="font-bold text-slate-800 dark:text-slate-300 text-[11px] uppercase tracking-widest">
+                    Daftar Jadwal Pengiriman
+                </h3>
+
+                <div class="flex items-center gap-2">
+                    <select id="filter-bulan-jadwal" onchange="onFilterBulanTahunJadwalChange()"
+                        class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 text-[10px] font-black uppercase text-slate-700 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+                    </select>
+
+                    <select id="filter-tahun-jadwal" onchange="onFilterBulanTahunJadwalChange()"
+                        class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 text-[10px] font-black uppercase text-slate-700 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+                    </select>
+                </div>
+            </div>
+
             <div id="list-jadwal" class="space-y-3">
                 <div class="text-center py-10 text-slate-400 dark:text-slate-600 text-[11px] italic">Memuat daftar jadwal...</div>
             </div>
@@ -5642,16 +5675,261 @@
 
         /**
          * 8. FUNGSI RENDER DATA JADWAL KE DAFTAR TANGGAL UTAMA - BERDAMPINGAN BADGE REVISI v1.9.3
-         * Merender kartu utama list tanggal pengiriman lengkap dengan indikator Aktif/Arsip dan badge Revisi terisolasi.
+         * Merender kartu utama list tanggal pengiriman lengkap dengan indikator Aktif/Arsip dan badge Revisi terisolasi,
+         * dengan default awal ke Bulan & Tahun berjalan dan filter dropdown untuk arsip sebelumnya.
          */
+        const NAMA_BULAN_JADWAL = [
+            "JANUARI", "FEBRUARI", "MARET", "APRIL", "MEI", "JUNI",
+            "JULI", "AGUSTUS", "SEPTEMBER", "OKTOBER", "NOVEMBER", "DESEMBER"
+        ];
+
+        function ambilBulanTahunSekarang() {
+            const now = new Date();
+            return {
+                tahun: String(now.getFullYear()),
+                bulan: String(now.getMonth() + 1).padStart(2, "0")
+            };
+        }
+
+        const _sekarangAwal = ambilBulanTahunSekarang();
+        let stateFilterJadwal = {
+            tahun: _sekarangAwal.tahun,
+            bulan: _sekarangAwal.bulan,
+            sudahDiubahManual: false
+        };
+
+        function ekstrakBulanTahunJadwal(item, tglTampilFallback) {
+            const kandidat = [
+                item && item.tglMentah,
+                item && item.tglJadwal,
+                item && item.tanggal,
+                item && item.Tanggal,
+                tglTampilFallback
+            ];
+
+            for (let i = 0; i < kandidat.length; i++) {
+                const raw = kandidat[i];
+                if (raw === undefined || raw === null || raw === "") continue;
+
+                // Serial angka Excel
+                if (typeof raw === "number" && !isNaN(raw)) {
+                    const dtExcel = new Date(Date.UTC(1899, 11, 30) + raw * 86400000);
+                    if (!isNaN(dtExcel.getTime())) {
+                        return {
+                            tahun: String(dtExcel.getUTCFullYear()),
+                            bulan: String(dtExcel.getUTCMonth() + 1).padStart(2, "0")
+                        };
+                    }
+                }
+
+                const str = String(raw).trim();
+                if (!str) continue;
+
+                const matchThn = str.match(/\b(19\d{2}|20\d{2})\b/);
+                const tahun = matchThn ? matchThn[1] : "";
+
+                // Nama bulan Bahasa Indonesia (misal: "01 DESEMBER 2026" atau "25 November 2026")
+                const upper = str.toUpperCase();
+                for (let b = 0; b < NAMA_BULAN_JADWAL.length; b++) {
+                    if (upper.includes(NAMA_BULAN_JADWAL[b])) {
+                        return {
+                            tahun: tahun || String(new Date().getFullYear()),
+                            bulan: String(b + 1).padStart(2, "0")
+                        };
+                    }
+                }
+
+                // Format DD/MM/YYYY atau DD-MM-YYYY
+                const matchDmy = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](19\d{2}|20\d{2})/);
+                if (matchDmy) {
+                    const bln = parseInt(matchDmy[2], 10);
+                    if (bln >= 1 && bln <= 12) {
+                        return {
+                            tahun: matchDmy[3],
+                            bulan: String(bln).padStart(2, "0")
+                        };
+                    }
+                }
+
+                // Format YYYY-MM-DD atau YYYY/MM/DD
+                const matchYmd = str.match(/^(19\d{2}|20\d{2})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+                if (matchYmd) {
+                    const bln = parseInt(matchYmd[2], 10);
+                    if (bln >= 1 && bln <= 12) {
+                        return {
+                            tahun: matchYmd[1],
+                            bulan: String(bln).padStart(2, "0")
+                        };
+                    }
+                }
+
+                const parsed = new Date(str);
+                if (!isNaN(parsed.getTime())) {
+                    return {
+                        tahun: String(parsed.getFullYear()),
+                        bulan: String(parsed.getMonth() + 1).padStart(2, "0")
+                    };
+                }
+            }
+
+            return { tahun: "", bulan: "" };
+        }
+
+        function sinkronkanDropdownFilterJadwal(dataTerformat) {
+            const elTahun = document.getElementById('filter-tahun-jadwal');
+            const elBulan = document.getElementById('filter-bulan-jadwal');
+            if (!elTahun || !elBulan) return;
+
+            const sekarang = ambilBulanTahunSekarang();
+            const setTahun = new Set();
+            const mapBulanPerTahun = new Map();
+            const setSemuaBulan = new Set();
+
+            (dataTerformat || []).forEach(item => {
+                const { tahun, bulan } = ekstrakBulanTahunJadwal(item, item.tglTampil);
+                if (tahun) {
+                    setTahun.add(tahun);
+                    if (!mapBulanPerTahun.has(tahun)) {
+                        mapBulanPerTahun.set(tahun, new Set());
+                    }
+                    if (bulan) {
+                        mapBulanPerTahun.get(tahun).add(bulan);
+                    }
+                }
+                if (bulan) {
+                    setSemuaBulan.add(bulan);
+                }
+            });
+
+            // Pastikan tahun & bulan sekarang tetap tersedia di opsi dropdown meski arsip belum lengkap
+            if (!stateFilterJadwal.sudahDiubahManual) {
+                setTahun.add(sekarang.tahun);
+                if (!mapBulanPerTahun.has(sekarang.tahun)) {
+                    mapBulanPerTahun.set(sekarang.tahun, new Set());
+                }
+                mapBulanPerTahun.get(sekarang.tahun).add(sekarang.bulan);
+                setSemuaBulan.add(sekarang.bulan);
+            }
+
+            const daftarTahun = Array.from(setTahun).sort((a, b) => parseInt(b, 10) - parseInt(a, 10));
+            const targetTahun = stateFilterJadwal.sudahDiubahManual
+                ? (elTahun.value || stateFilterJadwal.tahun || "ALL")
+                : (stateFilterJadwal.tahun || sekarang.tahun);
+
+            let htmlTahun = '<option value="ALL">SEMUA TAHUN</option>';
+            daftarTahun.forEach(thn => {
+                htmlTahun += `<option value="${thn}">${thn}</option>`;
+            });
+            elTahun.innerHTML = htmlTahun;
+
+            if (targetTahun === "ALL") {
+                elTahun.value = "ALL";
+            } else if (setTahun.has(targetTahun)) {
+                elTahun.value = targetTahun;
+            } else if (daftarTahun.length > 0) {
+                elTahun.value = daftarTahun[0];
+            } else {
+                elTahun.value = "ALL";
+            }
+            stateFilterJadwal.tahun = elTahun.value;
+
+            const sumberBulan = (stateFilterJadwal.tahun !== "ALL" && mapBulanPerTahun.has(stateFilterJadwal.tahun))
+                ? Array.from(mapBulanPerTahun.get(stateFilterJadwal.tahun))
+                : Array.from(setSemuaBulan);
+
+            sumberBulan.sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+
+            const targetBulan = stateFilterJadwal.sudahDiubahManual
+                ? (elBulan.value || stateFilterJadwal.bulan || "ALL")
+                : (stateFilterJadwal.bulan || sekarang.bulan);
+
+            let htmlBulan = '<option value="ALL">SEMUA BULAN</option>';
+            sumberBulan.forEach(bln => {
+                const namaBln = NAMA_BULAN_JADWAL[parseInt(bln, 10) - 1] || bln;
+                htmlBulan += `<option value="${bln}">${namaBln}</option>`;
+            });
+            elBulan.innerHTML = htmlBulan;
+
+            if (targetBulan === "ALL") {
+                elBulan.value = "ALL";
+            } else if (sumberBulan.includes(targetBulan)) {
+                elBulan.value = targetBulan;
+            } else if (sumberBulan.length > 0) {
+                elBulan.value = sumberBulan[sumberBulan.length - 1];
+            } else {
+                elBulan.value = "ALL";
+            }
+            stateFilterJadwal.bulan = elBulan.value;
+        }
+
+        function onFilterBulanTahunJadwalChange(sumber) {
+            const elTahun = document.getElementById('filter-tahun-jadwal');
+            const elBulan = document.getElementById('filter-bulan-jadwal');
+
+            stateFilterJadwal.sudahDiubahManual = true;
+            stateFilterJadwal.tahun = elTahun ? elTahun.value : "ALL";
+            stateFilterJadwal.bulan = elBulan ? elBulan.value : "ALL";
+
+            const sumberData = Array.isArray(window._dataJadwalMasterRender)
+                ? window._dataJadwalMasterRender
+                : [];
+
+            if (sumber === "tahun") {
+                const terformat = sumberData.map(item => {
+                    const tglMentah = item.tglJadwal || item.tanggal || item.Tanggal;
+                    return {
+                        ...item,
+                        tglMentah: tglMentah,
+                        tglTampil: konversiTgl(tglMentah)
+                    };
+                });
+                sinkronkanDropdownFilterJadwal(terformat);
+            }
+
+            renderListKeContainer(sumberData);
+        }
+
+        (function pasangLabelFilterArsipJadwal() {
+            const sisipkanLabel = () => {
+                const elBulan = document.getElementById('filter-bulan-jadwal');
+                const elTahun = document.getElementById('filter-tahun-jadwal');
+                const anchor = elBulan || elTahun;
+                if (!anchor || !anchor.parentElement) return;
+
+                const parent = anchor.parentElement;
+                if (parent.querySelector('[data-label-filter-arsip="1"]')) return;
+
+                parent.classList.add('flex', 'items-center', 'gap-1.5', 'flex-wrap');
+
+                const label = document.createElement('span');
+                label.setAttribute('data-label-filter-arsip', '1');
+                label.className = 'text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500 flex items-center gap-1 mr-0.5 select-none';
+                label.innerHTML = '<i class="fa-solid fa-filter text-[9px]"></i><span>Filter Arsip:</span>';
+
+                parent.insertBefore(label, anchor);
+            };
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', sisipkanLabel);
+            } else {
+                sisipkanLabel();
+            }
+        })();
+
         function renderListKeContainer(data) {
             const container = document.getElementById('list-jadwal');
             if (!container) return;
 
             const dataBersih = (data || []).filter(item => item !== null);
+            if (dataBersih.length > 0) {
+                window._dataJadwalMasterRender = dataBersih;
+            } else if (!Array.isArray(window._dataJadwalMasterRender)) {
+                window._dataJadwalMasterRender = [];
+            }
 
             // Proteksi Render jika data bersih kosong (Mendukung Dark Mode)
             if (dataBersih.length === 0) {
+                sinkronkanDropdownFilterJadwal([]);
                 container.innerHTML = `
                     <div class="text-center py-20 italic text-slate-400 dark:text-slate-500 text-[11px] transition-colors duration-300">
                         <i class="fa-solid fa-calendar-xmark text-xl block mb-2 text-slate-300 dark:text-slate-600 transition-colors"></i>
@@ -5670,31 +5948,50 @@
                 };
             });
 
-            // 2. PROSES SORTING: Urutkan tanggal unik berdasarkan waktu kalender asli (Terbaru -> Terlama)
-            const listTanggalTampilUnik = [...new Set(dataTerformat.map(item => item.tglTampil))]
+            // 2. Sinkronkan dropdown Bulan & Tahun lalu saring data sesuai pilihan aktif
+            sinkronkanDropdownFilterJadwal(dataTerformat);
+
+            const dataTersaring = dataTerformat.filter(item => {
+                const { tahun, bulan } = ekstrakBulanTahunJadwal(item, item.tglTampil);
+                if (stateFilterJadwal.tahun !== "ALL" && tahun !== stateFilterJadwal.tahun) return false;
+                if (stateFilterJadwal.bulan !== "ALL" && bulan !== stateFilterJadwal.bulan) return false;
+                return true;
+            });
+
+            if (dataTersaring.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-16 italic text-slate-400 dark:text-slate-500 text-[11px] transition-colors duration-300">
+                        <i class="fa-solid fa-filter-circle-xmark text-xl block mb-2 text-slate-300 dark:text-slate-600 transition-colors"></i>
+                        Tidak ada jadwal pada bulan/tahun yang dipilih.
+                    </div>`;
+                return;
+            }
+
+            // 3. PROSES SORTING: Urutkan tanggal unik berdasarkan waktu kalender asli (Terbaru -> Terlama)
+            const listTanggalTampilUnik = [...new Set(dataTersaring.map(item => item.tglTampil))]
                 .sort((a, b) => {
-                    const itemA = dataTerformat.find(i => i.tglTampil === a);
-                    const itemB = dataTerformat.find(i => i.tglTampil === b);
-                    
+                    const itemA = dataTersaring.find(i => i.tglTampil === a);
+                    const itemB = dataTersaring.find(i => i.tglTampil === b);
+
                     const dateA = itemA ? new Date(itemA.tglMentah) : new Date(0);
                     const dateB = itemB ? new Date(itemB.tglMentah) : new Date(0);
-                    
+
                     // Pengurangan descending (dateB - dateA) menaruh tanggal terbaru di posisi atas
                     return dateB - dateA;
                 });
 
-            // 3. Render HTML akhir ke dalam kontainer list utama (Mendukung Dark Mode)
+            // 4. Render HTML akhir ke dalam kontainer list utama (Mendukung Dark Mode)
             container.innerHTML = listTanggalTampilUnik.map(tglTampil => {
-                const itemsPerTanggal = dataTerformat.filter(item => item.tglTampil === tglTampil);
+                const itemsPerTanggal = dataTersaring.filter(item => item.tglTampil === tglTampil);
                 const jumlahDriver = itemsPerTanggal.length;
-                
+
                 // Memanggil objek hasil kalkulasi status grup dan indikasi revisi
                 const hasilGrup = hitungStatusGrup(dataBersih, tglTampil);
                 const isAktif = (hasilGrup.status === "AKTIF");
 
                 // Kondisional rendering badge REVISI amber-400 dengan dukungan Dark Mode
-                const badgeRevisiGrup = hasilGrup.adaRevisi 
-                    ? '<span class="text-[8px] bg-orange-100 dark:bg-orange-950/50 text-orange-600 dark:text-orange-400 px-1.5 py-0.5 rounded-md font-black uppercase animate-bounce tracking-tighter transition-colors">[REVISI]</span>' 
+                const badgeRevisiGrup = hasilGrup.adaRevisi
+                    ? '<span class="text-[8px] bg-orange-100 dark:bg-orange-950/50 text-orange-600 dark:text-orange-400 px-1.5 py-0.5 rounded-md font-black uppercase animate-bounce tracking-tighter transition-colors">[REVISI]</span>'
                     : '';
 
                 return `
@@ -5738,7 +6035,8 @@
          * 12. REVISI UTAMA: FUNGSI FILTER & TAMPIL JADWAL AKTIF (INLINE TIMESTAMP BADGE SYSTEM)
          * Menyusun rincian muatan secara vertikal dengan penggabungan teks label + nilai ke dalam satu kotak.
          * Posisi waktu/jam selesai dipindahkan langsung di samping kanan lencana (badge) masing-masing gudang.
-         * Default Version: v0.1.4 (Unified Box Layout with Inline Timestamp)
+         * Terintegrasi dengan status FULL MUAT WH-1 & FULL MUAT WH-2.
+         * Default Version: v0.1.5 (Unified Box Layout with Inline Timestamp & Full Muat WH)
          */
         async function pilihJadwal(tanggal) {
             const statusContainer = document.getElementById('selected-detail');
@@ -5769,9 +6067,26 @@
                 return;
             }
 
-            // Hitung akumulasi grand total muatan karton seluruh gudang (WH-1 + WH-2)
+            // Helper lokal agar aman jika dipanggil sebelum normalisasiStatusFullMuatWH terdefinisi
+            const bacaFullMuat = (obj) => {
+                if (typeof normalisasiStatusFullMuatWH === 'function') {
+                    return normalisasiStatusFullMuatWH(obj);
+                }
+                const mode = String(
+                    obj?.statusFullMuatWH || obj?.status_full_muat_wh || obj?.fullMuatWH || obj?.full_muat_wh || ''
+                ).toUpperCase().replace(/[\s_-]+/g, '');
+                return {
+                    WH1: Boolean(obj?.fullMuatWH1 || obj?.full_muat_wh1 || obj?.statusWH1 === 'FULL_MUAT' || mode === 'WH1' || mode === 'FULLMUATWH1'),
+                    WH2: Boolean(obj?.fullMuatWH2 || obj?.full_muat_wh2 || obj?.statusWH2 === 'FULL_MUAT' || mode === 'WH2' || mode === 'FULLMUATWH2')
+                };
+            };
+
+            // Hitung akumulasi grand total muatan karton seluruh gudang (WH-1 + WH-2) dengan menghormati Full Muat WH
             const grandTotalMuat = filteredData.reduce((acc, curr) => {
-                return acc + (parseInt(curr.wh1 || 0) + parseInt(curr.wh2 || 0));
+                const fm = bacaFullMuat(curr);
+                const w1 = fm.WH2 ? 0 : (parseInt(curr.wh1 || 0, 10) || 0);
+                const w2 = fm.WH1 ? 0 : (parseInt(curr.wh2 || 0, 10) || 0);
+                return acc + w1 + w2;
             }, 0);
 
             statusContainer.innerHTML = `
@@ -5797,11 +6112,14 @@
                 <div class="space-y-4 px-2">
                     ${filteredData.map((item, indexRender) => {
                         const status = String(item.status || "BELUM").toUpperCase();
-                        
+                        const fullMuatState = bacaFullMuat(item);
+                        const isFullMuatWH1 = Boolean(fullMuatState.WH1);
+                        const isFullMuatWH2 = Boolean(fullMuatState.WH2);
+
                         // Variabel Skema Warna Kontainer & Lencana (Mendukung Varian Light & Dark Mode)
-                        let bgColor = "bg-red-50 dark:bg-red-950/20 border-red-100 dark:border-red-900/40"; 
+                        let bgColor = "bg-red-50 dark:bg-red-950/20 border-red-100 dark:border-red-900/40";
                         let badgeColor = "bg-red-500 dark:bg-red-600/80";
-                        
+
                         if (status === "DATANG") {
                             bgColor = "bg-green-50 dark:bg-green-950/20 border-green-100 dark:border-green-900/40";
                             badgeColor = "bg-green-500 dark:bg-green-600/80";
@@ -5812,12 +6130,13 @@
 
                         // Teks Status (Diam) dan teks [REVISI] (Menggunakan animate-bounce)
                         const isRevisi = !!(item.isRevisi || item.revisi === true || item.revisi === 'YA');
-                        const elemenRevisiVertikal = isRevisi 
-                            ? `<span class="animate-bounce text-amber-400 dark:text-amber-500 font-black mt-1">[REVISI]</span>` 
+                        const elemenRevisiVertikal = isRevisi
+                            ? `<span class="animate-bounce text-amber-400 dark:text-amber-500 font-black mt-1">[REVISI]</span>`
                             : '';
 
-                        const wh1 = parseInt(item.wh1 || 0);
-                        const wh2 = parseInt(item.wh2 || 0);
+                        // Jika Full Muat WH-2 aktif -> muatan WH-1 menjadi 0; jika Full Muat WH-1 aktif -> muatan WH-2 menjadi 0
+                        const wh1 = isFullMuatWH2 ? 0 : (parseInt(item.wh1 || 0, 10) || 0);
+                        const wh2 = isFullMuatWH1 ? 0 : (parseInt(item.wh2 || 0, 10) || 0);
                         const totalMuat = wh1 + wh2;
 
                         // Amankan nama driver dari ancaman broken string akibat tanda petik satu (')
@@ -5825,10 +6144,12 @@
 
                         // Ekstraksi Variabel Waktu / Timestamp Operasional Lapangan
                         const tStatus = item.timeStatus ? `JAM ${item.timeStatus} WIB` : '';
-                        
-                        // Penentuan teks status muat gudang berdasarkan 3 kondisi logika
+
+                        // Penentuan teks status muat gudang WH-1 (selaras dengan gaya "Selesai Jam ... WIB")
                         let tWh1 = '';
-                        if (item.timeWh1) {
+                        if (isFullMuatWH2) {
+                            tWh1 = `<span class="text-green-500 dark:text-green-400 italic font-bold">• Full Muat WH-2</span>`;
+                        } else if (item.timeWh1) {
                             tWh1 = `<span class="text-green-500 dark:text-green-400 italic font-bold">• Selesai Jam ${item.timeWh1} WIB</span>`;
                         } else if (status === 'DATANG') {
                             tWh1 = `<span class="text-amber-500 dark:text-amber-400 italic font-bold animate-pulse">• Menunggu Antrian / Full Muat WH-2...</span>`;
@@ -5838,8 +6159,11 @@
                             tWh1 = `<span class="text-slate-400 dark:text-slate-500 italic font-bold">• Belum Datang</span>`;
                         }
 
+                        // Penentuan teks status muat gudang WH-2 (selaras dengan gaya "Selesai Jam ... WIB")
                         let tWh2 = '';
-                        if (item.timeWh2) {
+                        if (isFullMuatWH1) {
+                            tWh2 = `<span class="text-green-500 dark:text-green-400 italic font-bold">• Full Muat WH-1</span>`;
+                        } else if (item.timeWh2) {
                             tWh2 = `<span class="text-green-500 dark:text-green-400 italic font-bold">• Selesai Jam ${item.timeWh2} WIB</span>`;
                         } else if (status === 'DATANG') {
                             tWh2 = `<span class="text-amber-500 dark:text-amber-400 italic font-bold animate-pulse">• Menunggu Antrian / Full Muat WH-1...</span>`;
@@ -5849,9 +6173,21 @@
                             tWh2 = `<span class="text-slate-400 dark:text-slate-500 italic font-bold">• Belum Datang</span>`;
                         }
 
-                        // Logika Warna Lencana: Hijau jika > 0, Abu-abu jika 0 (Mendukung Dark Mode)
-                        const bgBadgeWh1 = wh1 > 0 ? 'bg-green-600 dark:bg-green-700' : 'bg-slate-400 dark:bg-slate-800 dark:text-slate-400';
-                        const bgBadgeWh2 = wh2 > 0 ? 'bg-green-600 dark:bg-green-700' : 'bg-slate-400 dark:bg-slate-800 dark:text-slate-400';
+                        // Logika Warna Lencana: Hijau jika > 0 atau jika gudang tersebut tidak dimuati akibat Full Muat WH lawan
+                        const bgBadgeWh1 = (wh1 > 0 || isFullMuatWH2)
+                            ? 'bg-green-600 dark:bg-green-700'
+                            : 'bg-slate-400 dark:bg-slate-800 dark:text-slate-400';
+
+                        const bgBadgeWh2 = (wh2 > 0 || isFullMuatWH1)
+                            ? 'bg-green-600 dark:bg-green-700'
+                            : 'bg-slate-400 dark:bg-slate-800 dark:text-slate-400';
+
+                        // Badge penanda Full Muat WH di baris bawah kartu
+                        const badgeFullMuatBawah = isFullMuatWH2
+                            ? `<span class="px-2 py-0.5 rounded-md bg-green-600 text-white text-[9px] font-black uppercase tracking-wider shadow-sm">FULL MUAT WH-2</span>`
+                            : (isFullMuatWH1
+                                ? `<span class="px-2 py-0.5 rounded-md bg-green-600 text-white text-[9px] font-black uppercase tracking-wider shadow-sm">FULL MUAT WH-1</span>`
+                                : '');
 
                         // Kondisional komponen tampilan log status terbawah kartu rincian
                         let infoArmadaBawah = '';
@@ -5940,6 +6276,7 @@
                                             <div class="flex-grow transition-colors">
                                                 ${infoArmadaBawah}
                                             </div>
+                                            ${badgeFullMuatBawah ? `<div class="shrink-0">${badgeFullMuatBawah}</div>` : ''}
                                         </div>
                                     </div>
                                 </div>
@@ -6245,6 +6582,392 @@
             el.value = bersih === '' ? '0' : String(Math.max(0, parseInt(bersih, 10) || 0));
         }
 
+        // ==========================================
+        // PANEL FULL MUAT WH-1 & WH-2 (TERPISAH) - REVISI ALUR
+        // ==========================================
+        let stateFullMuatWH = {
+            WH1: false,
+            WH2: false
+        };
+
+        function ambilStatusKedatanganAktifModal() {
+            const ctx = window._konteksModalUpdateStatus || {};
+            const idEdit = document.getElementById('edit-id')?.value || ctx.id;
+            const cacheIndex = Array.isArray(localCacheData) && idEdit !== undefined && idEdit !== ''
+                ? localCacheData.findIndex((item) => item && item.id == idEdit)
+                : -1;
+
+            const radioChecked = Array.from(document.getElementsByName('status') || []).find((r) => r.checked);
+
+            return String(
+                (radioChecked && radioChecked.value) ||
+                (cacheIndex !== -1 && localCacheData[cacheIndex]?.status) ||
+                ctx.status ||
+                'BELUM'
+            ).toUpperCase();
+        }
+
+        function normalisasiStatusFullMuatWH(dataArmada = {}) {
+            const rawMode = String(
+                dataArmada.statusFullMuatWH ||
+                dataArmada.status_full_muat_wh ||
+                dataArmada.fullMuatWH ||
+                dataArmada.full_muat_wh ||
+                ''
+            ).toUpperCase().replace(/[\s_-]+/g, '');
+
+            let wh1 = Boolean(
+                dataArmada.fullMuatWH1 ||
+                dataArmada.full_muat_wh1 ||
+                dataArmada.statusWH1 === 'FULL_MUAT' ||
+                rawMode === 'WH1' ||
+                rawMode === 'FULLMUATWH1'
+            );
+
+            let wh2 = Boolean(
+                dataArmada.fullMuatWH2 ||
+                dataArmada.full_muat_wh2 ||
+                dataArmada.statusWH2 === 'FULL_MUAT' ||
+                rawMode === 'WH2' ||
+                rawMode === 'FULLMUATWH2'
+            );
+
+            // Pastikan eksklusif (salah satu saja yang aktif)
+            if (wh1 && wh2) {
+                wh2 = false;
+            }
+
+            return { WH1: wh1, WH2: wh2 };
+        }
+
+        function deteksiPeranUserFullMuat() {
+            const rawLevel = String(localStorage.getItem('userLevel') || '').toUpperCase().trim();
+            const rawDivisi = String(localStorage.getItem('userDivisi') || '').toUpperCase().trim();
+            const rawRole = String(
+                localStorage.getItem('userRole') ||
+                localStorage.getItem('role') ||
+                window.userRole ||
+                ''
+            ).toUpperCase().trim();
+
+            const gabungan = `${rawDivisi} ${rawLevel} ${rawRole}`.trim();
+
+            // Admin / Superuser
+            if (
+                gabungan.includes('ADMIN') ||
+                gabungan.includes('SUPERUSER') ||
+                gabungan.includes('OWNER') ||
+                gabungan.includes('HEAD')
+            ) {
+                return 'ADMIN';
+            }
+
+            // WH-1 (bisa tertulis WH-1, WH1, GUDANG 1, GUDANG_1, dll.)
+            if (
+                rawDivisi === 'WH-1' || rawDivisi === 'WH1' ||
+                rawLevel === 'WH-1' || rawLevel === 'WH1' ||
+                gabungan.includes('WH-1') || gabungan.includes('WH1') ||
+                gabungan.includes('GUDANG 1') || gabungan.includes('GUDANG_1') || gabungan.includes('GUDANG1')
+            ) {
+                return 'WH1';
+            }
+
+            // WH-2 (bisa tertulis WH-2, WH2, GUDANG 2, GUDANG_2, dll.)
+            if (
+                rawDivisi === 'WH-2' || rawDivisi === 'WH2' ||
+                rawLevel === 'WH-2' || rawLevel === 'WH2' ||
+                gabungan.includes('WH-2') || gabungan.includes('WH2') ||
+                gabungan.includes('GUDANG 2') || gabungan.includes('GUDANG_2') || gabungan.includes('GUDANG2')
+            ) {
+                return 'WH2';
+            }
+
+            // Driver / Penjualan / Tamu / Guest -> tidak menampilkan tombol Full Muat WH
+            return 'LAINNYA';
+        }
+
+        function sinkronkanPanelFullMuatWH(dataArmada) {
+            const panel = document.getElementById("floatingFullMuatBar");
+            const grid = document.getElementById("grid-full-muat-wh");
+            const btnWh1 = document.getElementById("btn-full-muat-wh1");
+            const btnWh2 = document.getElementById("btn-full-muat-wh2");
+            if (!panel || !btnWh1 || !btnWh2) return;
+
+            const peran = deteksiPeranUserFullMuat();
+
+            let bolehWh1 = false;
+            let bolehWh2 = false;
+
+            if (peran === "ADMIN") {
+                bolehWh1 = true;
+                bolehWh2 = true;
+            } else if (peran === "WH1") {
+                // Login WH-1 -> tampil tombol FULL MUAT WH-2
+                bolehWh1 = false;
+                bolehWh2 = true;
+            } else if (peran === "WH2") {
+                // Login WH-2 -> tampil tombol FULL MUAT WH-1
+                bolehWh1 = true;
+                bolehWh2 = false;
+            } else {
+                panel.classList.add("hidden");
+                btnWh1.classList.add("hidden");
+                btnWh2.classList.add("hidden");
+                return;
+            }
+
+            panel.classList.remove("hidden");
+
+            btnWh1.classList.toggle("hidden", !bolehWh1);
+            btnWh2.classList.toggle("hidden", !bolehWh2);
+
+            const jumlahTampil = (bolehWh1 ? 1 : 0) + (bolehWh2 ? 1 : 0);
+            if (grid) {
+                grid.classList.toggle("grid-cols-1", jumlahTampil === 1);
+                grid.classList.toggle("grid-cols-2", jumlahTampil === 2);
+            }
+
+            if (dataArmada && typeof dataArmada === "object") {
+                stateFullMuatWH = normalisasiStatusFullMuatWH(dataArmada);
+            } else {
+                stateFullMuatWH = { WH1: false, WH2: false };
+            }
+
+            window.stateFullMuatWH = { ...stateFullMuatWH };
+            perbaruiTampilanTombolFullMuatWH();
+        }
+
+        function perbaruiTampilanTombolFullMuatWH() {
+            const panel = document.getElementById("floatingFullMuatBar");
+            const grid = document.getElementById("grid-full-muat-wh");
+            const btnWh1 = document.getElementById("btn-full-muat-wh1");
+            const btnWh2 = document.getElementById("btn-full-muat-wh2");
+            const statusKedatangan = ambilStatusKedatanganAktifModal();
+            const belumDatang = statusKedatangan !== "DATANG";
+
+            const peran = typeof deteksiPeranUserFullMuat === "function"
+                ? deteksiPeranUserFullMuat()
+                : "LAINNYA";
+
+            let bolehWh1 = false;
+            let bolehWh2 = false;
+
+            if (peran === "ADMIN") {
+                bolehWh1 = true;
+                bolehWh2 = true;
+            } else if (peran === "WH1") {
+                bolehWh1 = false;
+                bolehWh2 = true;
+            } else if (peran === "WH2") {
+                bolehWh1 = true;
+                bolehWh2 = false;
+            }
+
+            if (panel) {
+                panel.classList.toggle("hidden", !(bolehWh1 || bolehWh2));
+            }
+
+            if (grid) {
+                const jumlahTampil = (bolehWh1 ? 1 : 0) + (bolehWh2 ? 1 : 0);
+                grid.classList.toggle("grid-cols-1", jumlahTampil === 1);
+                grid.classList.toggle("grid-cols-2", jumlahTampil === 2);
+            }
+
+            if (btnWh1) {
+                const aktif = Boolean(stateFullMuatWH.WH1);
+                btnWh1.setAttribute("aria-disabled", belumDatang ? "true" : "false");
+                btnWh1.className = aktif
+                    ? `btn-full-muat-cepat bg-blue-600 hover:bg-blue-700 text-white border border-blue-600 ring-2 ring-blue-500/40 py-2.5 px-3 rounded-xl text-center text-[10px] font-black uppercase shadow-sm transition-all cursor-pointer active:scale-95 ${!bolehWh1 ? "hidden" : ""}`
+                    : `btn-full-muat-cepat bg-blue-50/70 text-blue-600 dark:bg-blue-950/35 dark:text-blue-400 border border-blue-200 dark:border-blue-800/60 py-2.5 px-3 rounded-xl text-center text-[10px] font-black uppercase transition-all cursor-pointer active:scale-95 ${belumDatang ? "opacity-60 " : ""}${!bolehWh1 ? "hidden" : ""}`.trim();
+            }
+
+            if (btnWh2) {
+                const aktif = Boolean(stateFullMuatWH.WH2);
+                btnWh2.setAttribute("aria-disabled", belumDatang ? "true" : "false");
+                btnWh2.className = aktif
+                    ? `btn-full-muat-cepat bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-600 ring-2 ring-emerald-500/40 py-2.5 px-3 rounded-xl text-center text-[10px] font-black uppercase shadow-sm transition-all cursor-pointer active:scale-95 ${!bolehWh2 ? "hidden" : ""}`
+                    : `btn-full-muat-cepat bg-emerald-50/70 text-emerald-600 dark:bg-emerald-950/35 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60 py-2.5 px-3 rounded-xl text-center text-[10px] font-black uppercase transition-all cursor-pointer active:scale-95 ${belumDatang ? "opacity-60 " : ""}${!bolehWh2 ? "hidden" : ""}`.trim();
+            }
+        }
+
+        async function simpanFullMuatWHKeFirebaseDanKartu(kodeWH, aktifBaru) {
+            const id = document.getElementById('edit-id')?.value;
+            const btnSimpan = document.getElementById('btn-simpan-modal');
+            const indexRenderAsli = btnSimpan ? parseInt(btnSimpan.getAttribute('data-index-render'), 10) : null;
+            const index = Array.isArray(localCacheData) ? localCacheData.findIndex((item) => item && item.id == id) : -1;
+
+            const labelWH = kodeWH === "WH1" ? "FULL MUAT WH-1" : "FULL MUAT WH-2";
+            const statusFullMuatBaru = aktifBaru ? labelWH : "";
+
+            const sekarang = new Date();
+            const jamTampil = sekarang.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':');
+
+            let tglTampilRefresh = "";
+
+            if (index !== -1) {
+                const dataTarget = localCacheData[index];
+                let tglMentah = dataTarget.tglJadwal || dataTarget.tanggal || dataTarget.Tanggal || dataTarget.TGLJADWAL || "";
+                if (!tglMentah && id && String(id).includes('_')) {
+                    tglMentah = String(id).split('_')[0];
+                }
+                tglTampilRefresh = konversiTgl(tglMentah);
+
+                const stringHariFirebase = "hari_" + String(tglMentah).replace(/\s/g, '').toUpperCase();
+                const indeksListFirebase = (indexRenderAsli !== null && !isNaN(indexRenderAsli)) ? indexRenderAsli : index;
+
+                // Jika aktif Full Muat WH-2 -> WH-1 qty 0 (tidak ada muatan di WH-1)
+                // Jika aktif Full Muat WH-1 -> WH-2 qty 0 (tidak ada muatan di WH-2)
+                let wh1Baru = parseInt(dataTarget.wh1 || 0, 10) || 0;
+                let wh2Baru = parseInt(dataTarget.wh2 || 0, 10) || 0;
+                let wh1UtamaBaru = parseInt(dataTarget.wh1_utama ?? dataTarget.wh1 ?? 0, 10) || 0;
+                let wh2UtamaBaru = parseInt(dataTarget.wh2_utama ?? dataTarget.wh2 ?? 0, 10) || 0;
+                let wh1TambahanBaru = parseInt(dataTarget.wh1_tambahan || 0, 10) || 0;
+                let wh1TitipanBaru = parseInt(dataTarget.wh1_titipan || 0, 10) || 0;
+                let wh2TambahanBaru = parseInt(dataTarget.wh2_tambahan || 0, 10) || 0;
+                let wh2TitipanBaru = parseInt(dataTarget.wh2_titipan || 0, 10) || 0;
+                let timeWh1Baru = dataTarget.timeWh1 || "";
+                let timeWh2Baru = dataTarget.timeWh2 || "";
+
+                if (aktifBaru && kodeWH === "WH2") {
+                    wh1Baru = 0;
+                    wh1UtamaBaru = 0;
+                    wh1TambahanBaru = 0;
+                    wh1TitipanBaru = 0;
+                    timeWh1Baru = "";
+                    if (!timeWh2Baru) timeWh2Baru = jamTampil;
+                } else if (aktifBaru && kodeWH === "WH1") {
+                    wh2Baru = 0;
+                    wh2UtamaBaru = 0;
+                    wh2TambahanBaru = 0;
+                    wh2TitipanBaru = 0;
+                    timeWh2Baru = "";
+                    if (!timeWh1Baru) timeWh1Baru = jamTampil;
+                }
+
+                const payloadUpdate = {
+                    fullMuatWH1: Boolean(stateFullMuatWH.WH1),
+                    fullMuatWH2: Boolean(stateFullMuatWH.WH2),
+                    statusFullMuatWH: statusFullMuatBaru,
+                    wh1: wh1Baru,
+                    wh2: wh2Baru,
+                    wh1_utama: wh1UtamaBaru,
+                    wh1_tambahan: wh1TambahanBaru,
+                    wh1_titipan: wh1TitipanBaru,
+                    wh2_utama: wh2UtamaBaru,
+                    wh2_tambahan: wh2TambahanBaru,
+                    wh2_titipan: wh2TitipanBaru,
+                    timeWh1: timeWh1Baru,
+                    timeWh2: timeWh2Baru
+                };
+
+                localCacheData[index] = {
+                    ...dataTarget,
+                    ...payloadUpdate
+                };
+                localStorage.setItem('database_jadwal', JSON.stringify(localCacheData));
+
+                if (window._konteksModalUpdateStatus) {
+                    window._konteksModalUpdateStatus.item = { ...localCacheData[index] };
+                }
+
+                // Sinkronkan juga input angka di dalam modal jika sedang terbuka
+                const inpWh1 = document.getElementById('val-wh1');
+                const inpWh1Tmb = document.getElementById('val-wh1-tambahan');
+                const inpWh1Ttp = document.getElementById('val-wh1-titipan');
+                const inpWh2 = document.getElementById('val-wh2');
+                const inpWh2Tmb = document.getElementById('val-wh2-tambahan');
+                const inpWh2Ttp = document.getElementById('val-wh2-titipan');
+
+                if (aktifBaru && kodeWH === "WH2") {
+                    if (inpWh1) inpWh1.value = "0";
+                    if (inpWh1Tmb) inpWh1Tmb.value = "0";
+                    if (inpWh1Ttp) inpWh1Ttp.value = "0";
+                } else if (aktifBaru && kodeWH === "WH1") {
+                    if (inpWh2) inpWh2.value = "0";
+                    if (inpWh2Tmb) inpWh2Tmb.value = "0";
+                    if (inpWh2Ttp) inpWh2Ttp.value = "0";
+                }
+
+                try {
+                    const pathDriverFirebase = `master_jadwal/${stringHariFirebase}/list/${indeksListFirebase}`;
+                    if (typeof db !== 'undefined' && db && db.ref) {
+                        await db.ref(pathDriverFirebase).update(payloadUpdate);
+                    } else if (typeof firebase !== 'undefined' && firebase.database) {
+                        await firebase.database().ref(pathDriverFirebase).update(payloadUpdate);
+                    }
+                } catch (err) {
+                    console.error("Gagal menyimpan status Full Muat WH ke Firebase:", err);
+                }
+
+                if (typeof pilihJadwal === 'function' && tglTampilRefresh) {
+                    pilihJadwal(tglTampilRefresh);
+                }
+            }
+
+            if (typeof tutupModal === 'function') {
+                tutupModal();
+            } else if (typeof getarTombol === 'function') {
+                getarTombol();
+            }
+        }
+
+        async function pilihFullMuatWH(kodeWH) {
+            const peran = deteksiPeranUserFullMuat();
+            if (peran !== "ADMIN" && peran !== "WH1" && peran !== "WH2") {
+                return;
+            }
+            if (peran === "WH1" && kodeWH !== "WH2") return;
+            if (peran === "WH2" && kodeWH !== "WH1") return;
+
+            const statusKedatangan = ambilStatusKedatanganAktifModal();
+            if (statusKedatangan !== "DATANG") {
+                await alert(
+                    "Silakan update status ke DATANG terlebih dahulu untuk mengaktifkan tombol Full Muat WH.",
+                    {
+                        title: "Status Belum DATANG",
+                        variant: "warning"
+                    }
+                );
+                return;
+            }
+
+            const labelWH = kodeWH === "WH1" ? "FULL MUAT WH-1" : "FULL MUAT WH-2";
+            const sedangAktif = Boolean(stateFullMuatWH[kodeWH]);
+            const targetAktifBaru = !sedangAktif;
+
+            const pesanKonfirmasi = targetAktifBaru
+                ? `Apakah benar status armada akan diubah menjadi ${labelWH}?`
+                : `Apakah Anda yakin ingin membatalkan status ${labelWH}?`;
+
+            const yakin = await confirm(pesanKonfirmasi, {
+                title: targetAktifBaru ? `Konfirmasi ${labelWH}` : "Batalkan Status Full Muat WH",
+                variant: "warning",
+                confirmText: targetAktifBaru ? "Ya, Ubah Status" : "Ya, Batalkan",
+                cancelText: "Batal"
+            });
+
+            if (!yakin) {
+                perbaruiTampilanTombolFullMuatWH();
+                return;
+            }
+
+            if (targetAktifBaru) {
+                stateFullMuatWH.WH1 = (kodeWH === "WH1");
+                stateFullMuatWH.WH2 = (kodeWH === "WH2");
+            } else {
+                stateFullMuatWH[kodeWH] = false;
+            }
+
+            window.stateFullMuatWH = { ...stateFullMuatWH };
+            perbaruiTampilanTombolFullMuatWH();
+
+            await simpanFullMuatWHKeFirebaseDanKartu(kodeWH, targetAktifBaru);
+
+            if (typeof window.onPilihFullMuatWH === "function") {
+                window.onPilihFullMuatWH(kodeWH, targetAktifBaru, { ...stateFullMuatWH });
+            }
+        }
+
         /**
          * 10. REVISI UTAMA: FUNGSI BUKA MODAL UPDATE STATUS & JUMLAH KARTON MUATAN
          */
@@ -6262,7 +6985,7 @@
             const cacheIndex = Array.isArray(localCacheData)
                 ? localCacheData.findIndex((item) => item && item.id == id)
                 : -1;
-            const dataLokal = cacheIndex !== -1 ? localCacheData[cacheIndex] : {};
+            const dataLokal = cacheIndex !== -1 ? { ...localCacheData[cacheIndex] } : {};
 
             let tglMentah = dataLokal.tglJadwal || dataLokal.tanggal || dataLokal.Tanggal || dataLokal.TGLJADWAL || "";
             if (!tglMentah && id && String(id).includes('_')) {
@@ -6275,6 +6998,14 @@
 
             const statusUpper = String(statusAktif || dataLokal.status || 'BELUM').toUpperCase();
 
+            // Normalisasi status Full Muat WH dari dataLokal
+            const fmState = typeof normalisasiStatusFullMuatWH === 'function'
+                ? normalisasiStatusFullMuatWH(dataLokal)
+                : {
+                    WH1: Boolean(dataLokal.fullMuatWH1 || dataLokal.statusWH1 === 'FULL_MUAT'),
+                    WH2: Boolean(dataLokal.fullMuatWH2 || dataLokal.statusWH2 === 'FULL_MUAT')
+                };
+
             window._konteksModalUpdateStatus = {
                 id,
                 keyHari: stringHariFirebase,
@@ -6283,10 +7014,10 @@
                 item: dataLokal
             };
 
-            const nilaiWh1Tambahan = Number(dataLokal.wh1_tambahan ?? dataLokal.tambahan_wh1 ?? 0) || 0;
-            const nilaiWh1Titipan = Number(dataLokal.wh1_titipan ?? dataLokal.titipan_wh1 ?? 0) || 0;
-            const nilaiWh2Tambahan = Number(dataLokal.wh2_tambahan ?? dataLokal.tambahan_wh2 ?? 0) || 0;
-            const nilaiWh2Titipan = Number(dataLokal.wh2_titipan ?? dataLokal.titipan_wh2 ?? 0) || 0;
+            let nilaiWh1Tambahan = Number(dataLokal.wh1_tambahan ?? dataLokal.tambahan_wh1 ?? 0) || 0;
+            let nilaiWh1Titipan = Number(dataLokal.wh1_titipan ?? dataLokal.titipan_wh1 ?? 0) || 0;
+            let nilaiWh2Tambahan = Number(dataLokal.wh2_tambahan ?? dataLokal.tambahan_wh2 ?? 0) || 0;
+            let nilaiWh2Titipan = Number(dataLokal.wh2_titipan ?? dataLokal.titipan_wh2 ?? 0) || 0;
 
             const punyaDetailWh1 =
                 dataLokal.wh1_utama !== undefined ||
@@ -6304,13 +7035,24 @@
                 dataLokal.wh2_titipan !== undefined ||
                 dataLokal.titipan_wh2 !== undefined;
 
-            const nilaiWh1 = punyaDetailWh1
+            let nilaiWh1 = punyaDetailWh1
                 ? (Number(dataLokal.wh1_utama ?? dataLokal.utama_wh1 ?? 0) || 0)
                 : (Number(wh1 ?? dataLokal.wh1 ?? 0) || 0);
 
-            const nilaiWh2 = punyaDetailWh2
+            let nilaiWh2 = punyaDetailWh2
                 ? (Number(dataLokal.wh2_utama ?? dataLokal.utama_wh2 ?? 0) || 0)
                 : (Number(wh2 ?? dataLokal.wh2 ?? 0) || 0);
+
+            // Jika status Full Muat WH-2 aktif, muatan WH-1 di modal otomatis 0; sebaliknya jika Full Muat WH-1 aktif, WH-2 otomatis 0
+            if (fmState.WH2) {
+                nilaiWh1 = 0;
+                nilaiWh1Tambahan = 0;
+                nilaiWh1Titipan = 0;
+            } else if (fmState.WH1) {
+                nilaiWh2 = 0;
+                nilaiWh2Tambahan = 0;
+                nilaiWh2Titipan = 0;
+            }
 
             const inputWh1 = document.getElementById('val-wh1');
             const inputWh1Tamb = document.getElementById('val-wh1-tambahan');
@@ -6367,26 +7109,74 @@
             const infoLengkap = `Status : ${namaEkspedisi || '-'} | ${driver} | ${namaKota || '-'}`;
             document.getElementById('modalSubtitle').innerText = infoLengkap;
 
-            document.getElementById('input-wh1').classList.add('hidden');
-            document.getElementById('input-wh2').classList.add('hidden');
+            const blokWh1 = document.getElementById('input-wh1');
+            const blokWh2 = document.getElementById('input-wh2');
+            const panelFullMuat = document.getElementById('floatingFullMuatBar');
+            const gridFullMuat = document.getElementById('grid-full-muat-wh');
+            const btnFullMuatWh1 = document.getElementById('btn-full-muat-wh1');
+            const btnFullMuatWh2 = document.getElementById('btn-full-muat-wh2');
+
+            if (blokWh1) blokWh1.classList.add('hidden');
+            if (blokWh2) blokWh2.classList.add('hidden');
+            if (btnFullMuatWh1) btnFullMuatWh1.classList.add('hidden');
+            if (btnFullMuatWh2) btnFullMuatWh2.classList.add('hidden');
+            if (panelFullMuat) panelFullMuat.classList.add('hidden');
 
             if (btnSimpan) btnSimpan.classList.remove('hidden');
 
+            let izinkanInputWh1 = false;
+            let izinkanInputWh2 = false;
+            let izinkanTombolFullMuatWh1 = false;
+            let izinkanTombolFullMuatWh2 = false;
+
+            const normDivisi = String(userDivisi || '').trim().toUpperCase();
+            const normLevel = String(userLevel || '').trim().toUpperCase();
+
             if (
-                userLevel === 'PENJ' || userLevel === 'TAMU' || userLevel === 'GUEST' ||
-                userDivisi === 'PENJ' || userDivisi === 'TAMU' || userDivisi === 'GUEST'
+                normLevel === 'PENJ' || normLevel === 'TAMU' || normLevel === 'GUEST' ||
+                normDivisi === 'PENJ' || normDivisi === 'TAMU' || normDivisi === 'GUEST'
             ) {
                 if (btnSimpan) btnSimpan.classList.add('hidden');
                 alert("Akses Ditolak: Level atau Divisi Anda tidak memiliki izin untuk mengubah data.");
-            } else if (userDivisi === 'ADMIN' || userLevel === 'SUPERUSER') {
-                document.getElementById('input-wh1').classList.remove('hidden');
-                document.getElementById('input-wh2').classList.remove('hidden');
-            } else if (userDivisi === 'WH-1' || userLevel === 'WH-1') {
-                document.getElementById('input-wh1').classList.remove('hidden');
-            } else if (userDivisi === 'WH-2' || userLevel === 'WH-2') {
-                document.getElementById('input-wh2').classList.remove('hidden');
+            } else if (normDivisi === 'ADMIN' || normLevel === 'SUPERUSER' || normLevel === 'ADMIN') {
+                if (blokWh1) blokWh1.classList.remove('hidden');
+                if (blokWh2) blokWh2.classList.remove('hidden');
+                izinkanInputWh1 = true;
+                izinkanInputWh2 = true;
+                izinkanTombolFullMuatWh1 = true;
+                izinkanTombolFullMuatWh2 = true;
+            } else if (normDivisi === 'WH-1' || normDivisi === 'WH1' || normLevel === 'WH-1' || normLevel === 'WH1') {
+                if (blokWh1) blokWh1.classList.remove('hidden');
+                izinkanInputWh1 = true;
+                // Login WH-1 -> tampil tombol FULL MUAT WH-2
+                izinkanTombolFullMuatWh2 = true;
+            } else if (normDivisi === 'WH-2' || normDivisi === 'WH2' || normLevel === 'WH-2' || normLevel === 'WH2') {
+                if (blokWh2) blokWh2.classList.remove('hidden');
+                izinkanInputWh2 = true;
+                // Login WH-2 -> tampil tombol FULL MUAT WH-1
+                izinkanTombolFullMuatWh1 = true;
             } else {
                 if (btnSimpan) btnSimpan.classList.add('hidden');
+            }
+
+            const adaTombolFullMuat = izinkanTombolFullMuatWh1 || izinkanTombolFullMuatWh2;
+
+            if (panelFullMuat && btnFullMuatWh1 && btnFullMuatWh2 && adaTombolFullMuat) {
+                panelFullMuat.classList.remove('hidden');
+                btnFullMuatWh1.classList.toggle('hidden', !izinkanTombolFullMuatWh1);
+                btnFullMuatWh2.classList.toggle('hidden', !izinkanTombolFullMuatWh2);
+
+                if (gridFullMuat) {
+                    const totalTombol = (izinkanTombolFullMuatWh1 ? 1 : 0) + (izinkanTombolFullMuatWh2 ? 1 : 0);
+                    gridFullMuat.classList.toggle('grid-cols-1', totalTombol === 1);
+                    gridFullMuat.classList.toggle('grid-cols-2', totalTombol === 2);
+                }
+
+                stateFullMuatWH = { ...fmState };
+                window.stateFullMuatWH = { ...stateFullMuatWH };
+                if (typeof perbaruiTampilanTombolFullMuatWH === 'function') {
+                    perbaruiTampilanTombolFullMuatWH();
+                }
             }
 
             terapkanPengamanStatusDatangModal(statusUpper);
