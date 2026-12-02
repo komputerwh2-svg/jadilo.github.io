@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#2563eb">
-    <title>Jadwal Driver Logistik v0.1.9 beta</title>
+    <title>Jadwal Driver Logistik [JADILO]</title>
     <link rel="icon" type="image/jpeg" href="icon.png">
     <link rel="apple-touch-icon" href="icon.jpg">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
@@ -5908,6 +5908,70 @@
             return { tahun: "", bulan: "" };
         }
 
+        function parseTimestampJadwal(item, tglTampilFallback) {
+            const kandidat = [
+                item && item.tglMentah,
+                item && item.tglJadwal,
+                item && item.tanggal,
+                item && item.Tanggal,
+                tglTampilFallback
+            ];
+
+            for (let i = 0; i < kandidat.length; i++) {
+                const raw = kandidat[i];
+                if (raw === undefined || raw === null || raw === "") continue;
+
+                // Serial angka Excel
+                if (typeof raw === "number" && !isNaN(raw)) {
+                    const dtExcel = new Date(Date.UTC(1899, 11, 30) + raw * 86400000);
+                    if (!isNaN(dtExcel.getTime())) return dtExcel.getTime();
+                }
+
+                const str = String(raw).trim();
+                if (!str) continue;
+
+                // Format YYYY-MM-DD atau YYYY/MM/DD (utamakan sebelum new Date agar tidak tergeser timezone)
+                const matchYmd = str.match(/^(19\d{2}|20\d{2})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+                if (matchYmd) {
+                    const thn = parseInt(matchYmd[1], 10);
+                    const bln = parseInt(matchYmd[2], 10) - 1;
+                    const tgl = parseInt(matchYmd[3], 10);
+                    const dt = new Date(thn, bln, tgl);
+                    if (!isNaN(dt.getTime())) return dt.getTime();
+                }
+
+                // Format DD/MM/YYYY atau DD-MM-YYYY
+                const matchDmy = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](19\d{2}|20\d{2})/);
+                if (matchDmy) {
+                    const tgl = parseInt(matchDmy[1], 10);
+                    const bln = parseInt(matchDmy[2], 10) - 1;
+                    const thn = parseInt(matchDmy[3], 10);
+                    const dt = new Date(thn, bln, tgl);
+                    if (!isNaN(dt.getTime())) return dt.getTime();
+                }
+
+                // Nama bulan Bahasa Indonesia (misal: "01 DESEMBER 2026" atau "2 Des 2026")
+                const upper = str.toUpperCase();
+                for (let b = 0; b < NAMA_BULAN_JADWAL.length; b++) {
+                    const namaBln = NAMA_BULAN_JADWAL[b];
+                    if (upper.includes(namaBln)) {
+                        const matchThn = upper.match(/\b(19\d{2}|20\d{2})\b/);
+                        const thn = matchThn ? parseInt(matchThn[1], 10) : new Date().getFullYear();
+                        const bagianSebelumBulan = upper.split(namaBln)[0];
+                        const matchTgl = bagianSebelumBulan.match(/\b(\d{1,2})\b/);
+                        const tgl = matchTgl ? parseInt(matchTgl[1], 10) : 1;
+                        const dt = new Date(thn, b, tgl);
+                        if (!isNaN(dt.getTime())) return dt.getTime();
+                    }
+                }
+
+                const parsed = new Date(str);
+                if (!isNaN(parsed.getTime())) return parsed.getTime();
+            }
+
+            return 0;
+        }
+
         function sinkronkanDropdownFilterJadwal(dataTerformat) {
             const elTahun = document.getElementById('filter-tahun-jadwal');
             const elBulan = document.getElementById('filter-bulan-jadwal');
@@ -6101,16 +6165,23 @@
             }
 
             // 3. PROSES SORTING: Urutkan tanggal unik berdasarkan waktu kalender asli (Terbaru -> Terlama)
-            const listTanggalTampilUnik = [...new Set(dataTersaring.map(item => item.tglTampil))]
+            const mapTimestampTanggal = new Map();
+            dataTersaring.forEach(item => {
+                const ts = parseTimestampJadwal(item, item.tglTampil);
+                const prevTs = mapTimestampTanggal.get(item.tglTampil);
+                if (prevTs === undefined || (ts > 0 && ts > prevTs)) {
+                    mapTimestampTanggal.set(item.tglTampil, ts);
+                }
+            });
+
+            const listTanggalTampilUnik = Array.from(mapTimestampTanggal.keys())
                 .sort((a, b) => {
-                    const itemA = dataTersaring.find(i => i.tglTampil === a);
-                    const itemB = dataTersaring.find(i => i.tglTampil === b);
+                    const tsA = mapTimestampTanggal.get(a) || 0;
+                    const tsB = mapTimestampTanggal.get(b) || 0;
 
-                    const dateA = itemA ? new Date(itemA.tglMentah) : new Date(0);
-                    const dateB = itemB ? new Date(itemB.tglMentah) : new Date(0);
-
-                    // Pengurangan descending (dateB - dateA) menaruh tanggal terbaru di posisi atas
-                    return dateB - dateA;
+                    // Pengurangan descending (tsB - tsA) menaruh tanggal terbaru di posisi atas
+                    if (tsB !== tsA) return tsB - tsA;
+                    return String(b).localeCompare(String(a), 'id');
                 });
 
             // 4. Render HTML akhir ke dalam kontainer list utama (Mendukung Dark Mode)
