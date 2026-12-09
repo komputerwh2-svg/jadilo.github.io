@@ -500,8 +500,14 @@
                 </div>
 
                 <div>
-                    <label class="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider ml-1">Tujuan / Kota</label>
-                    <input type="text" id="input-jadwal-kota" required placeholder="Contoh: LUWUK / LAMPUNG"
+                    <label class="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider ml-1">Tujuan</label>
+                    <input type="text" id="input-jadwal-tujuan" placeholder="Contoh: TULUS JAYA / GUDANG UTAMA"
+                        class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 mt-1 text-xs font-bold text-slate-800 dark:text-slate-100 uppercase outline-none focus:border-blue-500">
+                </div>
+
+                <div>
+                    <label class="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider ml-1">Kota</label>
+                    <input type="text" id="input-jadwal-kota" required placeholder="Contoh: LOMBOK / LAMPUNG"
                         class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 mt-1 text-xs font-bold text-slate-800 dark:text-slate-100 uppercase outline-none focus:border-blue-500">
                 </div>
 
@@ -5362,6 +5368,18 @@
             return String(tglString || "").trim().replace(/\s/g, '').replace(/[^a-zA-Z0-9]/g, '_');
         }
 
+        function setNilaiInputTujuanJadwal(nilai) {
+            const elTujuan = document.getElementById('input-jadwal-tujuan');
+            if (elTujuan) {
+                elTujuan.value = nilai || "";
+            }
+        }
+
+        function ambilNilaiInputTujuanJadwal() {
+            const elTujuan = document.getElementById('input-jadwal-tujuan');
+            return elTujuan ? elTujuan.value.trim().toUpperCase() : "";
+        }
+
         function bukaModalTambahArmada(tanggal) {
             if (!bisaKelolaMasterJadwal()) {
                 return alert("Akses Terbatas: Hanya ADMIN atau PENJ yang dapat menambah armada.");
@@ -5374,6 +5392,7 @@
 
             document.getElementById('input-jadwal-ekspedisi').value = "";
             document.getElementById('input-jadwal-nopol').value = "";
+            setNilaiInputTujuanJadwal("");
             document.getElementById('input-jadwal-kota').value = "";
             document.getElementById('input-jadwal-driver').value = "BP. ";
 
@@ -5396,7 +5415,8 @@
 
             document.getElementById('input-jadwal-ekspedisi').value = target.ekspedisi || "";
             document.getElementById('input-jadwal-nopol').value = target.nopol || "";
-            document.getElementById('input-jadwal-kota').value = target.kota || "";
+            setNilaiInputTujuanJadwal(target.tujuan || target.Tujuan || "");
+            document.getElementById('input-jadwal-kota').value = target.kota || target.Kota || "";
             document.getElementById('input-jadwal-driver').value = target.driver || "";
 
             tampilkanPanelEditJadwal(true);
@@ -5432,6 +5452,7 @@
             const tanggal = document.getElementById('edit-jadwal-tanggal').value.trim();
             const ekspedisi = document.getElementById('input-jadwal-ekspedisi').value.trim().toUpperCase();
             const nopol = document.getElementById('input-jadwal-nopol').value.trim().toUpperCase();
+            const tujuan = ambilNilaiInputTujuanJadwal();
             const kota = document.getElementById('input-jadwal-kota').value.trim().toUpperCase();
             const driver = document.getElementById('input-jadwal-driver').value.trim().toUpperCase();
 
@@ -5459,16 +5480,20 @@
                     if (idx === -1) throw new Error("Armada tidak ditemukan di server.");
 
                     const lama = listSekarang[idx];
+                    const tujuanLama = String(lama.tujuan || lama.Tujuan || '').toUpperCase();
+                    const kotaLama = String(lama.kota || lama.Kota || '').toUpperCase();
                     const adaPerubahan =
                         String(lama.ekspedisi || '').toUpperCase() !== ekspedisi ||
                         String(lama.nopol || '').toUpperCase() !== nopol ||
-                        String(lama.kota || '').toUpperCase() !== kota ||
+                        tujuanLama !== tujuan ||
+                        kotaLama !== kota ||
                         String(lama.driver || '').toUpperCase() !== driver;
 
                     listSekarang[idx] = {
                         ...lama,
                         ekspedisi,
                         nopol,
+                        tujuan,
                         kota,
                         driver,
                         isRevisi: adaPerubahan ? true : Boolean(lama.isRevisi)
@@ -5479,6 +5504,7 @@
                         id: idBaru,
                         ekspedisi: ekspedisi || "-",
                         nopol,
+                        tujuan: tujuan || "-",
                         kota: kota || "-",
                         driver: driver || "-",
                         tglJadwal: tanggal,
@@ -6239,7 +6265,7 @@
          * 12. REVISI UTAMA: FUNGSI FILTER & TAMPIL JADWAL AKTIF (INLINE TIMESTAMP BADGE SYSTEM)
          * Menyusun rincian muatan secara vertikal dengan penggabungan teks label + nilai ke dalam satu kotak.
          * Posisi waktu/jam selesai dipindahkan langsung di samping kanan lencana (badge) masing-masing gudang.
-         * Terintegrasi dengan status FULL MUAT WH-1 & FULL MUAT WH-2.
+         * Terintegrasi dengan status FULL MUAT WH-1 & FULL MUAT WH-2 serta tampilan Tujuan Armada.
          * Default Version: v0.1.5 (Unified Box Layout with Inline Timestamp & Full Muat WH)
          */
         async function pilihJadwal(tanggal) {
@@ -6406,6 +6432,7 @@
                         // Amankan string ekspedisi dan kota untuk parameter onclick
                         const namaEkspedisiAman = String(item.ekspedisi || "-").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
                         const namaKotaAman = String(item.kota || "-").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+                        const tujuanTampil = String(item.tujuan || item.Tujuan || "-").trim() || "-";
 
                         return `
                             <div class="relative flex items-stretch">
@@ -6418,15 +6445,26 @@
                                 
                                 <div class="${bgColor} flex-grow p-4 rounded-r-2xl border-y border-r shadow-sm flex flex-col gap-2 transition-all duration-300">
                                     <div class="flex justify-between items-start text-slate-800 dark:text-slate-200 transition-colors">
-                                        <div class="flex-grow">
-                                            <div class="flex items-center">
+                                        <div class="flex-grow space-y-1.5">
+                                            <div class="flex items-center gap-1.5">
+                                                <i class="fa-solid fa-truck text-blue-600 dark:text-blue-400 text-[11px] w-3.5 text-center shrink-0"></i>
                                                 <h2 class="font-black text-base leading-none uppercase tracking-tight text-slate-800 dark:text-slate-100">${item.ekspedisi || '-'}</h2>
                                             </div>
-                                            <p class="text-[11px] font-bold text-slate-700 dark:text-slate-300 mt-2 uppercase transition-colors">${item.driver || '-'}</p>
-                                            <p class="text-[11px] font-bold text-slate-700 dark:text-slate-300 mt-1 uppercase transition-colors">${item.nopol || '-'}</p>
-                                            <div class="flex items-center gap-1 mt-2">
-                                                <i class="fa-solid fa-location-dot text-red-500 text-[9px]"></i>
-                                                <span class="text-[10px] font-black text-slate-600 dark:text-slate-400 uppercase tracking-tighter transition-colors">${item.kota || '-'}</span>
+                                            <div class="flex items-center gap-1.5">
+                                                <i class="fa-solid fa-user text-slate-500 dark:text-slate-400 text-[10px] w-3.5 text-center shrink-0"></i>
+                                                <p class="text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase leading-tight transition-colors">${item.driver || '-'}</p>
+                                            </div>
+                                            <div class="flex items-center gap-1.5">
+                                                <i class="fa-solid fa-id-card text-indigo-500 dark:text-indigo-400 text-[10px] w-3.5 text-center shrink-0"></i>
+                                                <p class="text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase leading-tight transition-colors">${item.nopol || '-'}</p>
+                                            </div>
+                                            <div class="flex items-center gap-1.5">
+                                                <i class="fa-solid fa-warehouse text-amber-600 dark:text-amber-400 text-[10px] w-3.5 text-center shrink-0"></i>
+                                                <span class="text-[10px] font-extrabold text-slate-700 dark:text-slate-300 uppercase leading-tight tracking-tight transition-colors">${tujuanTampil}</span>
+                                            </div>
+                                            <div class="flex items-center gap-1.5">
+                                                <i class="fa-solid fa-location-dot text-red-500 text-[10px] w-3.5 text-center shrink-0"></i>
+                                                <span class="text-[10px] font-black text-slate-600 dark:text-slate-400 uppercase leading-tight tracking-tighter transition-colors">${item.kota || '-'}</span>
                                             </div>
                                         </div>
                                         
@@ -6485,8 +6523,8 @@
                                     </div>
                                 </div>
                             </div>`;
-                    }).join('')}
-                </div>
+                        }).join('')}
+                    </div>
                 <div class="h-24"></div>`;
 
             // Hak akses dinamis untuk menyembunyikan tombol "Ubah Status" jika user adalah Driver
