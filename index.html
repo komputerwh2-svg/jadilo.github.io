@@ -2348,7 +2348,7 @@
                     bukaKunciElemen(navUpload);
                     if (hintUpload) {
                         hintUpload.innerText = (userDivisi === 'WH-1' || userDivisi === 'WH-2')
-                            ? "SCAN FOTO JADWAL"
+                            ? "UPLOAD JADWAL"
                             : "UPLOAD FILE JADWAL";
                         hintUpload.classList.remove('hidden');
                     }
@@ -4585,8 +4585,8 @@
         function bisaUploadExcelJadwal() {
             const level = (localStorage.getItem('userLevel') || '').toUpperCase();
             const divisi = (localStorage.getItem('userDivisi') || '').toUpperCase();
-            return ['ADMIN', 'SUPERUSER', 'PENJ'].includes(level) ||
-                ['ADMIN', 'SUPERUSER', 'PENJ'].includes(divisi);
+            return ['ADMIN', 'SUPERUSER', 'PENJ', 'WH-1', 'WH-2'].includes(level) ||
+                ['ADMIN', 'SUPERUSER', 'PENJ', 'WH-1', 'WH-2'].includes(divisi);
         }
 
         function bisaUploadFotoJadwal() {
